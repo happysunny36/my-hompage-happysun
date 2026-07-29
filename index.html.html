@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘의 악보</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF8F1;
+    --card:#FFFFFF;
+    --card-line:#ECE5D6;
+    --ink:#2B3245;
+    --ink-dim:#7B8093;
+    --ink-faint:#B5B8C4;
+    --sky:#3E8FA6;
+    --sky-bg:#E7F3F5;
+    --gold:#C6912F;
+    --gold-bg:#FBF1DC;
+    --mint:#3E9C7C;
+    --mint-bg:#E6F5EE;
+    --coral:#E06A45;
+    --coral-bg:#FCE9E1;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Source Serif 4', serif;
+    line-height:1.6;
+  }
+  .wrap{
+    max-width:840px;
+    margin:0 auto;
+    padding:52px 22px 72px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:6px;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--coral);
+    margin-bottom:12px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-style:italic;
+    font-size:clamp(32px,6vw,50px);
+    margin:0 0 8px;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+  }
+  .date-line{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--ink-dim);
+  }
+
+  .staff{width:100%;height:28px;margin:38px 0 30px;}
+  .staff svg{width:100%;height:100%;display:block;}
+  .staff line{stroke:var(--card-line);stroke-width:1;}
+
+  section{margin-bottom:8px;}
+  .movement-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .movement-label .num{font-weight:500;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-line);
+    border-radius:14px;
+    padding:20px 22px;
+  }
+
+  /* I. 날씨 */
+  .movement-label.sky{color:var(--sky);}
+  .weather-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px;}
+  .wcard{border-left:3px solid var(--sky);}
+  .wcard .place{font-family:'Fraunces', serif;font-style:italic;font-size:18px;font-weight:600;}
+  .wcard .place .en{font-family:'JetBrains Mono', monospace;font-style:normal;font-size:11px;color:var(--ink-faint);margin-left:6px;}
+  .wcard .temp{font-family:'JetBrains Mono', monospace;font-size:36px;font-weight:500;margin:8px 0 4px;color:var(--sky);}
+  .wcard .desc{font-size:14px;color:var(--ink-dim);}
+  .wcard .meta{font-family:'JetBrains Mono', monospace;font-size:12px;color:var(--ink-faint);margin-top:10px;display:flex;gap:14px;}
+
+  /* II. 오늘의 클래식 */
+  .movement-label.gold{color:var(--gold);}
+  .music-card{border-left:3px solid var(--gold);background:var(--gold-bg);}
+  .music-card .era{font-family:'JetBrains Mono', monospace;font-size:12px;color:var(--gold);margin-bottom:6px;}
+  .music-card .headline{font-family:'Fraunces', serif;font-size:21px;font-weight:600;margin:0 0 4px;}
+  .music-card .composer{font-size:14px;color:var(--ink-dim);margin-bottom:14px;}
+  .music-card .section-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    color:var(--gold);
+    margin:0 0 6px;
+  }
+  .music-card .desc-text{margin:0 0 16px;font-size:15px;color:var(--ink-dim);}
+  .music-card .episode{
+    background:rgba(255,255,255,0.55);
+    border-radius:10px;
+    padding:14px 16px;
+    margin:0 0 16px;
+    font-size:14.5px;
+    color:var(--ink);
+  }
+  .music-card .yt-link{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.02em;
+    color:#fff;
+    background:var(--coral);
+    text-decoration:none;
+    padding:9px 16px;
+    border-radius:8px;
+  }
+  .music-card .yt-link:hover{opacity:0.9;}
+
+  /* III. 영어/일본어 */
+  .movement-label.mint{color:var(--mint);}
+  .phrase-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .pcard{border-left:3px solid var(--mint);background:var(--mint-bg);}
+  .pcard .lang{font-family:'JetBrains Mono', monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--mint);margin-bottom:8px;}
+  .pcard .phrase{font-family:'Fraunces', serif;font-size:20px;font-weight:600;margin:0 0 6px;line-height:1.35;}
+  .pcard .reading{font-family:'JetBrains Mono', monospace;font-size:13px;color:var(--ink-dim);margin-bottom:8px;}
+  .pcard .meaning{font-size:15px;border-top:1px solid rgba(0,0,0,0.06);padding-top:8px;margin-top:8px;}
+
+  /* IV. 할 일 */
+  .movement-label.coral{color:var(--coral);}
+  .todo-card{border-left:3px solid var(--coral);}
+  .todo-input-row{display:flex;gap:8px;margin-bottom:14px;}
+  .todo-input-row input[type=text]{
+    flex:1;
+    font-family:'Source Serif 4', serif;
+    font-size:15px;
+    padding:10px 12px;
+    border:1px solid var(--card-line);
+    border-radius:8px;
+    background:var(--bg);
+    color:var(--ink);
+    outline:none;
+  }
+  .todo-input-row input[type=text]:focus{border-color:var(--coral);}
+  .todo-input-row button{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.04em;
+    padding:0 18px;
+    border:none;
+    border-radius:8px;
+    background:var(--coral);
+    color:#fff;
+    cursor:pointer;
+  }
+  .todo-input-row button:hover{opacity:0.9;}
+  .todo-list{list-style:none;margin:0;padding:0;}
+  .todo-list li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 2px;
+    border-bottom:1px solid var(--card-line);
+    font-size:15.5px;
+  }
+  .todo-list li:last-child{border-bottom:none;}
+  .todo-list li input[type=checkbox]{
+    width:18px;height:18px;
+    accent-color:var(--coral);
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .todo-list li .txt{flex:1;cursor:pointer;}
+  .todo-list li.done .txt{color:var(--ink-faint);text-decoration:line-through;}
+  .todo-list li .del{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ink-faint);
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:4px 6px;
+  }
+  .todo-list li .del:hover{color:var(--coral);}
+  .todo-empty{font-size:14px;color:var(--ink-faint);padding:8px 2px;}
+  .todo-progress{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ink-faint);
+    margin-top:14px;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:52px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    letter-spacing:0.05em;
+  }
+
+  @media (max-width:600px){
+    .weather-grid, .phrase-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow" id="eyebrow-date">Con Amore</div>
+    <h1>오늘의 악보</h1>
+    <div class="date-line" id="today-line">-</div>
+  </header>
+
+  <div class="staff" aria-hidden="true">
+    <svg viewBox="0 0 800 28" preserveAspectRatio="none">
+      <line x1="0" y1="4" x2="800" y2="4"/><line x1="0" y1="10" x2="800" y2="10"/>
+      <line x1="0" y1="16" x2="800" y2="16"/><line x1="0" y1="22" x2="800" y2="22"/>
+      <line x1="0" y1="27" x2="800" y2="27"/>
+    </svg>
+  </div>
+
+  <section>
+    <div class="movement-label sky"><span class="num">I</span> · Allegro — 오늘의 날씨</div>
+    <div class="weather-grid">
+      <div class="card wcard loading" id="wcard-jeonju">
+        <div class="place">전주 <span class="en">JEONJU</span></div>
+        <div class="temp">불러오는 중…</div>
+      </div>
+      <div class="card wcard loading" id="wcard-imsil">
+        <div class="place">임실 <span class="en">IMSIL</span></div>
+        <div class="temp">불러오는 중…</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="staff" aria-hidden="true">
+    <svg viewBox="0 0 800 28" preserveAspectRatio="none">
+      <line x1="0" y1="4" x2="800" y2="4"/><line x1="0" y1="10" x2="800" y2="10"/>
+      <line x1="0" y1="16" x2="800" y2="16"/><line x1="0" y1="22" x2="800" y2="22"/>
+      <line x1="0" y1="27" x2="800" y2="27"/>
+    </svg>
+  </div>
+
+  <section>
+    <div class="movement-label gold"><span class="num">II</span> · Andante — 오늘의 클래식</div>
+    <div class="card music-card" id="music-card">
+      <div class="era">-</div>
+      <div class="headline">불러오는 중…</div>
+      <div class="composer"></div>
+      <div class="section-label">곡 소개</div>
+      <p class="desc-text"></p>
+      <div class="section-label">관련 에피소드</div>
+      <div class="episode"></div>
+      <a class="yt-link" id="music-yt-link" href="#" target="_blank" rel="noopener">유튜브에서 듣기 ↗</a>
+    </div>
+  </section>
+
+  <div class="staff" aria-hidden="true">
+    <svg viewBox="0 0 800 28" preserveAspectRatio="none">
+      <line x1="0" y1="4" x2="800" y2="4"/><line x1="0" y1="10" x2="800" y2="10"/>
+      <line x1="0" y1="16" x2="800" y2="16"/><line x1="0" y1="22" x2="800" y2="22"/>
+      <line x1="0" y1="27" x2="800" y2="27"/>
+    </svg>
+  </div>
+
+  <section>
+    <div class="movement-label mint"><span class="num">III</span> · Moderato — 오늘의 생활 영어 · 일본어</div>
+    <div class="phrase-grid">
+      <div class="card pcard" id="pcard-en">
+        <div class="lang">English</div>
+        <div class="phrase">-</div>
+        <div class="reading">-</div>
+        <div class="meaning">-</div>
+      </div>
+      <div class="card pcard" id="pcard-ja">
+        <div class="lang">日本語</div>
+        <div class="phrase">-</div>
+        <div class="reading">-</div>
+        <div class="meaning">-</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="staff" aria-hidden="true">
+    <svg viewBox="0 0 800 28" preserveAspectRatio="none">
+      <line x1="0" y1="4" x2="800" y2="4"/><line x1="0" y1="10" x2="800" y2="10"/>
+      <line x1="0" y1="16" x2="800" y2="16"/><line x1="0" y1="22" x2="800" y2="22"/>
+      <line x1="0" y1="27" x2="800" y2="27"/>
+    </svg>
+  </div>
+
+  <section>
+    <div class="movement-label coral"><span class="num">IV</span> · Vivace — 오늘의 할 일</div>
+    <div class="card todo-card">
+      <div class="todo-input-row">
+        <input type="text" id="todo-input" placeholder="할 일을 입력하세요" />
+        <button id="todo-add">추가</button>
+      </div>
+      <ul class="todo-list" id="todo-list"></ul>
+      <div class="todo-progress" id="todo-progress"></div>
+    </div>
+  </section>
+
+  <footer>매일 아침, 네 개의 악장 · 나만의 홈페이지</footer>
+</div>
+
+<script>
+const now = new Date();
+const dayOfYear = Math.floor((now - new Date(now.getFullYear(),0,0)) / 86400000);
+const mm = String(now.getMonth()+1).padStart(2,'0');
+const dd = String(now.getDate()).padStart(2,'0');
+const dateKey = now.getFullYear() + '-' + mm + '-' + dd;
+
+const weekdays = ['일','월','화','수','목','금','토'];
+document.getElementById('today-line').textContent =
+  now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 (' + weekdays[now.getDay()] + ')';
+
+const tempoWords = ['Con Amore','Dolce','Cantabile','Grazioso','Sereno','Semplice','Espressivo','Tranquillo'];
+document.getElementById('eyebrow-date').textContent = tempoWords[dayOfYear % tempoWords.length];
+
+/* ---------- I. 날씨 ---------- */
+const locations = [
+  { id:'jeonju', name:'전주', en:'JEONJU', lat:35.8242, lon:127.1480 },
+  { id:'imsil',  name:'임실', en:'IMSIL',  lat:35.6172, lon:127.2860 }
+];
+
+const wmoDesc = {
+  0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',
+  45:'안개',48:'짙은 안개',
+  51:'약한 이슬비',53:'이슬비',55:'강한 이슬비',
+  61:'약한 비',63:'비',65:'강한 비',
+  66:'약한 어는 비',67:'강한 어는 비',
+  71:'약한 눈',73:'눈',75:'폭설',77:'싸락눈',
+  80:'약한 소나기',81:'소나기',82:'강한 소나기',
+  85:'약한 눈소나기',86:'강한 눈소나기',
+  95:'뇌우',96:'우박 동반 뇌우',99:'강한 우박 동반 뇌우'
+};
+
+async function loadWeather(loc){
+  const card = document.getElementById('wcard-' + loc.id);
+  try{
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat +
+      '&longitude=' + loc.lon +
+      '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m' +
+      '&timezone=Asia%2FSeoul';
+    const res = await fetch(url);
+    const data = await res.json();
+    const c = data.current;
+    const desc = wmoDesc[c.weather_code] || '정보 없음';
+    card.classList.remove('loading');
+    card.innerHTML =
+      '<div class="place">' + loc.name + ' <span class="en">' + loc.en + '</span></div>' +
+      '<div class="temp">' + Math.round(c.temperature_2m) + '°</div>' +
+      '<div class="desc">' + desc + '</div>' +
+      '<div class="meta"><span>습도 ' + Math.round(c.relative_humidity_2m) + '%</span><span>바람 ' + Math.round(c.wind_speed_10m) + 'km/h</span></div>';
+  }catch(err){
+    card.innerHTML =
+      '<div class="place">' + loc.name + ' <span class="en">' + loc.en + '</span></div>' +
+      '<div class="desc">날씨 정보를 불러오지 못했습니다.</div>';
+  }
+}
+locations.forEach(loadWeather);
+
+/* ---------- II. 오늘의 클래식 ---------- */
+const classicalPicks = [
+  {era:'바로크', composer:'요한 제바스티안 바흐', title:'브란덴부르크 협주곡 3번',
+   desc:'현악 합주만으로 이루어진 3악장 협주곡으로, 촘촘하게 얽히는 성부 진행이 특징이다. 합주 훈련이나 앙상블 수업 자료로도 자주 쓰인다.',
+   episode:'바흐는 이 곡을 포함한 여섯 곡을 브란덴부르크 변경백에게 헌정했지만, 정작 그의 궁정에는 이 편성을 연주할 악단이 없어 악보는 오랫동안 서고에 방치되었다고 전해진다. 변경백이 세상을 떠난 뒤 악보는 헐값에 처분되었고, 후대에 재발견되면서 오늘날의 명성을 얻게 되었다.'},
+  {era:'바로크', composer:'안토니오 비발디', title:'사계 중 봄',
+   desc:'바이올린 독주와 현악 합주가 새소리와 시냇물 같은 자연의 이미지를 그려내는 표제음악의 대표작이다.',
+   episode:'비발디는 악보 여백에 소네트 형식의 시를 함께 적어, 어느 대목이 새소리이고 어느 대목이 천둥과 번개인지 구체적으로 설명해 두었다. 연주자가 시를 먼저 읽고 연주하도록 유도한 초기 표제음악의 사례로 꼽힌다.'},
+  {era:'고전주의', composer:'볼프강 아마데우스 모차르트', title:'아이네 클라이네 나흐트무지크',
+   desc:'현악 세레나데로, 밝고 단정한 선율 덕분에 고전주의 양식을 설명할 때 자주 인용되는 곡이다.',
+   episode:'모차르트가 직접 작품 목록에 기록해 두었지만 누구를 위해, 어떤 자리에서 연주할 목적으로 작곡했는지는 남아 있지 않다. 원래 다섯 악장으로 구성되었을 것으로 추정되나 미뉴에트 한 악장의 악보가 사라져 지금은 네 악장으로만 연주된다.'},
+  {era:'고전주의', composer:'루트비히 판 베토벤', title:'교향곡 5번 운명',
+   desc:'네 개의 음으로 시작하는 동기가 악장 전체를 지배하며 발전하는, 동기 발전 기법의 교과서적인 예로 꼽힌다.',
+   episode:'1808년 12월 빈에서 열린 초연 콘서트는 6번 교향곡을 비롯한 여러 신작을 한꺼번에 선보인 네 시간 넘는 공연이었다. 난방이 부실한 극장에서 연습도 충분치 않은 상태로 진행되어 연주가 매끄럽지 못했다는 기록이 남아 있다.'},
+  {era:'고전주의', composer:'프란츠 요제프 하이든', title:'현악 사중주 황제',
+   desc:'2악장 선율이 훗날 독일 국가의 바탕이 된 것으로 잘 알려져 있으며, 변주 기법을 살펴보기 좋은 곡이다.',
+   episode:'하이든은 이 선율을 오스트리아 황제 프란츠 2세를 위한 축가로 먼저 작곡한 뒤, 사중주의 2악장 주제로 다시 사용했다. 말년에 병상에 있을 때도 이 선율을 즐겨 피아노로 연주하며 위안을 얻었다는 일화가 전해진다.'},
+  {era:'낭만주의', composer:'프란츠 슈베르트', title:'미완성 교향곡',
+   desc:'2악장까지만 남아 있지만 서정적인 선율과 짙은 음영으로 낭만주의 초기 관현악의 특징을 잘 보여준다.',
+   episode:'슈베르트는 이 교향곡을 1822년에 쓰다가 두 악장만 완성한 채 친구에게 악보를 맡기고 방치했다. 정작 그가 세상을 떠난 지 40년이 넘은 1865년에야 지휘자 요한 헤르베크가 악보를 찾아내 초연을 성사시켰다.'},
+  {era:'낭만주의', composer:'펠릭스 멘델스존', title:'바이올린 협주곡 마단조',
+   desc:'서주 없이 바로 독주 선율로 시작하는 파격적인 구성으로 유명하며, 협주곡 형식 수업에 자주 활용된다.',
+   episode:'멘델스존은 구상부터 완성까지 6년 가까이 이 곡을 다듬으면서, 절친한 바이올리니스트 페르디난트 다비트에게 수시로 편지를 보내 운지법과 활 쓰는 법까지 세세히 조언을 구했다. 오케스트라의 서주 없이 곧바로 독주가 등장하는 구성은 당시로서는 이례적인 시도였다.'},
+  {era:'낭만주의', composer:'요하네스 브람스', title:'헝가리 무곡 5번',
+   desc:'집시 음악의 리듬과 급격한 템포 변화를 관현악으로 옮긴 곡으로, 리듬감 있는 감상 수업에 알맞다.',
+   episode:'브람스는 이 선율을 오래전 집시 악단의 연주를 듣고 채록한 민요라 여겨 자신의 편곡으로만 출판했다. 그러나 실제로는 헝가리 작곡가 벨러 케레르의 창작곡이었음이 뒤늦게 밝혀지며 저작권 분쟁으로 번지기도 했다.'},
+  {era:'낭만주의', composer:'표트르 일리치 차이콥스키', title:'백조의 호수 중 정경',
+   desc:'오보에 선율이 백조를 상징하며, 발레 음악과 표제성을 함께 다루기 좋은 작품이다.',
+   episode:'1877년 모스크바 초연은 안무와 연주 수준이 기대에 미치지 못해 혹평을 받았고, 차이콥스키는 이 작품이 실패했다고 여기며 세상을 떠났다. 그의 사후 마리우스 프티파와 레프 이바노프가 안무를 새로 짜 올린 1895년 재상연에서야 오늘날과 같은 명작으로 자리 잡았다.'},
+  {era:'낭만주의', composer:'프레데리크 쇼팽', title:'녹턴 op.9-2',
+   desc:'왼손의 규칙적인 반주 위로 오른손이 자유롭게 노래하는 형태로, 녹턴 장르의 대표적인 예이다.',
+   episode:'쇼팽은 아일랜드 작곡가 존 필드가 먼저 개척한 녹턴 양식을 이어받아 자신만의 방식으로 발전시켰다. 그는 이 곡이 실린 첫 녹턴집을 파리에서 활동하던 피아니스트이자 살롱 후원자 마리 플레옐에게 헌정했다.'},
+  {era:'낭만주의', composer:'로베르트 슈만', title:'어린이 정경 중 트로이메라이',
+   desc:'짧고 소박한 선율 안에 여운을 담은 소품으로, 프레이즈와 여백을 설명할 때 좋은 자료다.',
+   episode:'슈만은 이 곡을 어린이를 위해서가 아니라, 어른이 된 자신이 유년 시절을 돌아보며 쓴 회상의 음악이라고 밝힌 바 있다. 클라라 비크의 아버지가 두 사람의 결혼을 반대해 떨어져 지내던 시기에 작곡되어, 짙은 그리움의 정서가 담겨 있다는 해석도 있다.'},
+  {era:'낭만주의', composer:'요하네스 브람스', title:'교향곡 1번',
+   desc:'베토벤 이후의 교향곡 전통을 잇는다는 부담 속에서 20년 넘게 다듬어 완성한 작품으로 평가된다.',
+   episode:'브람스는 베토벤과 비교되는 것을 지나치게 의식한 나머지 첫 교향곡을 스무 해 넘게 고쳐 쓰며 발표를 미뤘다. 지휘자 한스 폰 뷜로는 이 곡의 4악장 선율이 베토벤 9번을 연상시킨다며 "베토벤의 열 번째 교향곡"이라는 별명을 붙였다.'},
+  {era:'낭만주의', composer:'세르게이 라흐마니노프', title:'피아노 협주곡 2번',
+   desc:'풍부한 화성과 서정적인 선율이 특징이며, 낭만주의 후기 협주곡의 정점으로 꼽힌다.',
+   episode:'라흐마니노프는 첫 교향곡의 참담한 초연 이후 극심한 슬럼프에 빠져 오랫동안 작곡을 멈추었다. 의사 니콜라이 달의 치료를 받으며 조금씩 자신감을 되찾았고, 그 고마움을 담아 이 협주곡을 그에게 헌정했다.'},
+  {era:'국민악파', composer:'안토닌 드보르자크', title:'교향곡 9번 신세계로부터',
+   desc:'미국 체류 시절 흑인 영가와 원주민 음악에서 받은 인상을 담았으며, 2악장 선율은 널리 알려져 있다.',
+   episode:'드보르자크는 뉴욕의 국립음악원 원장으로 재직하며 제자였던 흑인 성악가 해리 벌리로부터 영가를 배우고 깊은 인상을 받았다. 이 경험이 교향곡 곳곳의 선율과 리듬에 스며들었다고 스스로 밝힌 바 있다.'},
+  {era:'국민악파', composer:'베드르지흐 스메타나', title:'나의 조국 중 몰다우',
+   desc:'체코를 흐르는 강의 흐름을 관현악으로 묘사한 표제음악으로, 음악과 지리·역사를 연결하기 좋은 곡이다.',
+   episode:'스메타나는 이 곡을 작곡할 무렵 청력을 완전히 잃은 상태였음에도 조국의 강을 음악으로 그려내는 연작을 이어 나갔다. 곡 속에는 두 개의 원천에서 시작해 여러 마을과 폭포를 지나 프라하에 이르는 강의 여정이 구체적으로 표현되어 있다.'},
+  {era:'국민악파', composer:'에드바르 그리그', title:'페르 귄트 모음곡 중 아침의 기분',
+   desc:'목관악기의 선율이 해가 떠오르는 풍경을 그려내며, 관현악 음색 학습에 적합하다.',
+   episode:'이 곡은 헨리크 입센의 희곡 《페르 귄트》를 위한 극음악으로 작곡되었는데, 정작 극에서 이 장면은 노르웨이가 아니라 사하라 사막을 배경으로 한다. 그런데도 청량한 분위기 때문에 북유럽의 아침을 떠올리게 하는 곡으로 널리 사랑받는다.'},
+  {era:'인상주의', composer:'클로드 드뷔시', title:'달빛',
+   desc:'명확한 조성감보다 색채와 여백을 중시하는 인상주의 피아노 음악의 대표작이다.',
+   episode:'이 곡은 시인 폴 베를렌의 동명 시에서 영감을 받은 것으로 알려져 있으며, 발표 당시에는 크게 주목받지 못했다. 이후 여러 영상 매체에 배경음악으로 쓰이며 20세기 후반 들어 대중적으로 가장 사랑받는 클래식 소품 중 하나가 되었다.'},
+  {era:'인상주의', composer:'모리스 라벨', title:'볼레로',
+   desc:'하나의 리듬형과 선율이 악기를 바꿔가며 반복·확장되는 구조로, 관현악법 수업에 즐겨 쓰인다.',
+   episode:'라벨 스스로도 이 곡을 두고 "선율 없는 관현악법"이라 부르며 대단한 작품으로 여기지 않았지만, 예상과 달리 폭발적인 인기를 얻었다. 훗날 라벨은 희귀한 뇌질환을 앓게 되었는데, 한 연주회에서 이 곡을 듣고도 자신이 작곡했다는 사실을 알아보지 못했다는 일화가 전해진다.'},
+  {era:'근현대', composer:'이고리 스트라빈스키', title:'불새 모음곡',
+   desc:'러시아 발레 뤼스를 위해 작곡된 곡으로, 화려한 관현악 색채와 이야기 구조를 함께 다룰 수 있다.',
+   episode:'이 발레곡은 원래 다른 작곡가에게 의뢰되었으나 사정이 여의치 않아 당시 무명에 가까웠던 28세의 스트라빈스키에게 기회가 돌아갔다. 1910년 파리 초연이 큰 성공을 거두며 그는 하루아침에 국제적인 명성을 얻었다.'},
+  {era:'근현대', composer:'세르게이 프로코피예프', title:'피터와 늑대',
+   desc:'각 등장인물을 특정 악기로 표현하는 방식이 악기 소개 수업에 특히 적합한 교육용 관현악곡이다.',
+   episode:'모스크바 중앙아동극장의 의뢰를 받은 프로코피예프는 이 곡의 음악과 대본을 단 나흘 만에 완성했다고 전해진다. 어린이들에게 오케스트라 악기를 소개하려는 목적이 뚜렷했던 만큼, 지금도 음악 교육 현장에서 가장 많이 쓰이는 관현악곡으로 꼽힌다.'},
+  {era:'근현대', composer:'조지 거슈윈', title:'랩소디 인 블루',
+   desc:'클라리넷의 글리산도로 시작하는 도입부가 유명하며, 클래식과 재즈 어법이 섞인 곡이다.',
+   episode:'거슈윈은 약 3주라는 짧은 기간에 이 곡을 완성했는데, 유명한 첫머리의 클라리넷 글리산도는 리허설 중 연주자 로스 고먼이 장난삼아 시도한 것을 거슈윈이 마음에 들어 그대로 채택한 것이라는 이야기가 전해진다.'},
+  {era:'근현대', composer:'구스타프 홀스트', title:'행성 모음곡 중 목성',
+   desc:'행성마다 다른 성격을 관현악 색채로 표현했으며, 목성 악장의 중간 선율은 널리 애창된다.',
+   episode:'목성 악장 중간의 서정적인 선율은 훗날 별도의 찬가로 편곡되어 영국에서 애국적인 노래로 널리 불리게 되었다. 홀스트 자신은 크게 의도하지 않았던 부산물이 원곡보다 더 대중적으로 알려진 사례로 꼽힌다.'},
+  {era:'바로크', composer:'게오르크 프리드리히 헨델', title:'수상 음악 모음곡',
+   desc:'야외 연주를 위해 관악기를 적극 활용한 모음곡으로, 당당하고 축제적인 분위기가 특징이다.',
+   episode:'1717년 조지 1세가 템스강에서 뱃놀이를 할 때, 헨델이 지휘하는 악단이 뒤따르는 별도의 배 위에서 이 곡을 연주했다고 전해진다. 야외에서 잘 들리도록 현악기보다 관악기 편성을 크게 늘린 점이 특징이다.'},
+  {era:'고전주의', composer:'볼프강 아마데우스 모차르트', title:'교향곡 40번',
+   desc:'단조 조성 특유의 긴장감과 유려한 선율이 공존하는 곡으로, 모차르트의 원숙한 관현악 어법을 보여준다.',
+   episode:'모차르트는 1788년 여름, 단 6주 남짓한 기간 동안 39번부터 41번까지 세 교향곡을 연이어 완성했다. 정작 생전에 이 곡이 연주되었다는 확실한 기록은 남아 있지 않아, 어떤 계기로 작곡했는지는 여전히 수수께끼로 남아 있다.'},
+  {era:'낭만주의', composer:'요하네스 브람스', title:'대학축전 서곡',
+   desc:'여러 학생가를 인용해 만든 서곡으로, 인용과 변형 기법을 설명하기 좋은 자료다.',
+   episode:'브레슬라우 대학에서 명예박사 학위를 받은 브람스는 형식적인 감사 편지 대신 곡을 써 보내겠다고 약속했다. 그 결과물이 바로 이 서곡으로, 당시 학생들 사이에 유행하던 여러 노래를 엮어 유쾌한 분위기로 완성했다.'},
+  {era:'낭만주의', composer:'리하르트 바그너', title:'로엔그린 3막 전주곡',
+   desc:'짧지만 화려한 금관 합주가 극적인 분위기를 만들어내는 전주곡이다.',
+   episode:'오페라 속에서 이 전주곡은 결혼식 장면 직전에 등장해 긴장감 넘치는 축제 분위기를 예고하는 역할을 한다. 정작 결혼식 자체에서 울려 퍼지는 유명한 합창곡은 이 전주곡과는 별도의 장면에 나온다.'},
+  {era:'낭만주의', composer:'프란츠 리스트', title:'헝가리 광시곡 2번',
+   desc:'느린 도입부와 빠른 후반부의 대비가 뚜렷한 곡으로, 화려한 기교와 민속적 색채가 함께 나타난다.',
+   episode:'리스트는 자신이 들었던 여러 선율을 헝가리 집시 음악의 정수로 여겨 광시곡 연작을 완성했지만, 훗날 그중 상당수가 헝가리 고유의 민요라기보다 도시에서 유행하던 대중적인 곡조에 가깝다는 지적이 나왔다.'},
+  {era:'낭만주의', composer:'카미유 생상스', title:'동물의 사육제 중 백조',
+   desc:'첼로의 유려한 선율이 두드러지는 소품으로, 음색과 프레이즈 감상 수업에 자주 활용된다.',
+   episode:'생상스는 여러 동물을 유머러스하게 풍자한 이 모음곡이 진지한 작곡가로서의 명성에 흠이 될까 염려해, 생전에는 백조를 제외한 나머지 곡들의 정식 출판과 연주를 허락하지 않았다.'},
+  {era:'근현대', composer:'벤저민 브리튼', title:'청소년을 위한 관현악 입문',
+   desc:'퍼셀의 주제를 바탕으로 각 악기군을 차례로 소개하는 구성이라 악기 교육 자료로 널리 쓰인다.',
+   episode:'이 곡은 영국 정부가 제작한 교육용 다큐멘터리 영화의 음악으로 의뢰되어 작곡되었다. 헨리 퍼셀의 옛 선율을 주제로 삼아 현악기부터 타악기까지 순서대로 소개하는 구성 덕분에, 지금도 학교 음악 수업에서 즐겨 다뤄진다.'},
+  {era:'근현대', composer:'아론 코플런드', title:'보통 사람을 위한 팡파르',
+   desc:'금관과 타악기만으로 이루어진 짧은 팡파르로, 음색과 리듬의 힘을 직관적으로 느낄 수 있다.',
+   episode:'제2차 세계대전 중, 미국 부통령이 "이제는 보통 사람들의 세기"라 언급한 연설에 감명받은 코플런드가 이 곡을 작곡했다고 알려져 있다. 신시내티 심포니가 여러 작곡가에게 팡파르를 위촉했을 때 쓰인 곡들 가운데 지금까지 가장 널리 연주되는 곡으로 남았다.'}
+];
+
+const pick = classicalPicks[dayOfYear % classicalPicks.length];
+document.querySelector('#music-card .era').textContent = pick.era;
+document.querySelector('#music-card .headline').textContent = pick.title;
+document.querySelector('#music-card .composer').textContent = pick.composer;
+document.querySelector('#music-card .desc-text').textContent = pick.desc;
+document.querySelector('#music-card .episode').textContent = pick.episode;
+const ytQuery = encodeURIComponent(pick.composer + ' ' + pick.title + ' 연주');
+document.getElementById('music-yt-link').href = 'https://www.youtube.com/results?search_query=' + ytQuery;
+
+/* ---------- III. 오늘의 영어 · 일본어 ---------- */
+const englishPhrases = [
+  {phrase:'It slipped my mind.', reading:'[잇 슬립트 마이 마인드]', meaning:'깜빡 잊어버렸어요.'},
+  {phrase:"I'll take your word for it.", reading:'[아일 테이크 유어 워드 포릿]', meaning:'그 말을 믿을게요.'},
+  {phrase:'Let’s call it a day.', reading:'[렛츠 콜 잇 어 데이]', meaning:'오늘은 여기까지 합시다.'},
+  {phrase:'That rings a bell.', reading:'[댓 링즈 어 벨]', meaning:'왠지 낯이 익네요.'},
+  {phrase:'I’m running a bit behind.', reading:'[아임 러닝 어 빗 비하인드]', meaning:'조금 늦어지고 있어요.'},
+  {phrase:'Could you bear with me?', reading:'[쿠쥬 베어 위드 미]', meaning:'조금만 참고 기다려 주시겠어요?'},
+  {phrase:'It’s up in the air.', reading:'[잇츠 업 인 디 에어]', meaning:'아직 미정이에요.'},
+  {phrase:'Let me get back to you.', reading:'[렛 미 겟 백 투 유]', meaning:'나중에 다시 알려드릴게요.'},
+  {phrase:'I’ll play it by ear.', reading:'[아일 플레이 잇 바이 이어]', meaning:'상황 봐서 결정할게요.'},
+  {phrase:'That hit the spot.', reading:'[댓 힛 더 스팟]', meaning:'딱 좋았어요(만족스러웠어요).'},
+  {phrase:'I’m all ears.', reading:'[아임 올 이어즈]', meaning:'귀 기울여 듣고 있어요.'},
+  {phrase:'It’s a piece of cake.', reading:'[잇츠 어 피스 오브 케이크]', meaning:'식은 죽 먹기예요.'},
+  {phrase:'Take it easy.', reading:'[테이크 잇 이지]', meaning:'편하게 하세요, 잘 지내요.'},
+  {phrase:'I’m on the fence.', reading:'[아임 온 더 펜스]', meaning:'아직 결정을 못 했어요.'},
+  {phrase:'That’s the last straw.', reading:'[댓츠 더 라스트 스트로]', meaning:'더 이상은 못 참겠어요.'},
+  {phrase:'Speak of the devil.', reading:'[스피크 오브 더 데빌]', meaning:'호랑이도 제 말 하면 온다더니.'},
+  {phrase:'I owe you one.', reading:'[아이 오우 유 원]', meaning:'신세 졌네요.'},
+  {phrase:'Let’s keep in touch.', reading:'[렛츠 킵 인 터치]', meaning:'계속 연락하고 지내요.'},
+  {phrase:'It’s not my cup of tea.', reading:'[잇츠 낫 마이 컵 오브 티]', meaning:'제 취향은 아니에요.'},
+  {phrase:'I’ll keep that in mind.', reading:'[아일 킵 댓 인 마인드]', meaning:'명심할게요.'}
+];
+
+const japanesePhrases = [
+  {phrase:'お疲れ様でした', reading:'[오츠카레사마데시타]', meaning:'수고하셨습니다.'},
+  {phrase:'よろしくお願いします', reading:'[요로시쿠 오네가이시마스]', meaning:'잘 부탁드립니다.'},
+  {phrase:'ちょっと待ってください', reading:'[촛토 맛테 쿠다사이]', meaning:'잠시만 기다려 주세요.'},
+  {phrase:'それは大変ですね', reading:'[소레와 타이헨데스네]', meaning:'그거 힘드시겠네요.'},
+  {phrase:'気をつけてください', reading:'[키오 츠케테 쿠다사이]', meaning:'조심하세요.'},
+  {phrase:'また今度お願いします', reading:'[마타 콘도 오네가이시마스]', meaning:'다음에 또 부탁드릴게요.'},
+  {phrase:'助かりました', reading:'[타스카리마시타]', meaning:'덕분에 살았어요(도움이 되었어요).'},
+  {phrase:'お先に失礼します', reading:'[오사키니 시츠레이시마스]', meaning:'먼저 실례하겠습니다(먼저 갈게요).'},
+  {phrase:'考えておきます', reading:'[캉가에테 오키마스]', meaning:'생각해 볼게요.'},
+  {phrase:'思ったより簡単でした', reading:'[오못타요리 칸탄데시타]', meaning:'생각보다 쉬웠어요.'},
+  {phrase:'今日はここまでにしましょう', reading:'[쿄와 코코마데니 시마쇼]', meaning:'오늘은 여기까지 합시다.'},
+  {phrase:'久しぶりですね', reading:'[히사시부리데스네]', meaning:'오랜만이네요.'},
+  {phrase:'無理しないでください', reading:'[무리시나이데 쿠다사이]', meaning:'무리하지 마세요.'},
+  {phrase:'それでいいと思います', reading:'[소레데 이이토 오모이마스]', meaning:'그거면 괜찮은 것 같아요.'},
+  {phrase:'もう少しで終わります', reading:'[모우 스코시데 오와리마스]', meaning:'조금만 있으면 끝나요.'},
+  {phrase:'気にしないでください', reading:'[키니 시나이데 쿠다사이]', meaning:'신경 쓰지 마세요.'},
+  {phrase:'楽しみにしています', reading:'[타노시미니 시테이마스]', meaning:'기대하고 있어요.'},
+  {phrase:'言うまでもありません', reading:'[이우마데모 아리마센]', meaning:'말할 필요도 없어요.'},
+  {phrase:'そろそろ行きましょう', reading:'[소로소로 이키마쇼]', meaning:'슬슬 갑시다.'},
+  {phrase:'なんとかなります', reading:'[난토카 나리마스]', meaning:'어떻게든 될 거예요.'}
+];
+
+const en = englishPhrases[dayOfYear % englishPhrases.length];
+const ja = japanesePhrases[dayOfYear % japanesePhrases.length];
+
+document.querySelector('#pcard-en .phrase').textContent = en.phrase;
+document.querySelector('#pcard-en .reading').textContent = en.reading;
+document.querySelector('#pcard-en .meaning').textContent = en.meaning;
+
+document.querySelector('#pcard-ja .phrase').textContent = ja.phrase;
+document.querySelector('#pcard-ja .reading').textContent = ja.reading;
+document.querySelector('#pcard-ja .meaning').textContent = ja.meaning;
+
+/* ---------- IV. 오늘의 할 일 ---------- */
+const STORAGE_PREFIX = 'onul-akbo-todos-';
+let todos = [];
+
+function loadTodos(){
+  try{
+    const raw = localStorage.getItem(STORAGE_PREFIX + dateKey);
+    todos = raw ? JSON.parse(raw) : [];
+  }catch(err){
+    todos = [];
+  }
+}
+function saveTodos(){
+  try{
+    localStorage.setItem(STORAGE_PREFIX + dateKey, JSON.stringify(todos));
+  }catch(err){}
+}
+function renderTodos(){
+  const list = document.getElementById('todo-list');
+  const progress = document.getElementById('todo-progress');
+  list.innerHTML = '';
+  if(todos.length === 0){
+    list.innerHTML = '<li class="todo-empty">오늘의 할 일을 추가해 보세요.</li>';
+    progress.textContent = '';
+    return;
+  }
+  todos.forEach((t, i) => {
+    const li = document.createElement('li');
+    if(t.done) li.classList.add('done');
+    li.innerHTML =
+      '<input type="checkbox" ' + (t.done ? 'checked' : '') + ' data-i="' + i + '" />' +
+      '<span class="txt" data-i="' + i + '"></span>' +
+      '<button class="del" data-i="' + i + '">삭제</button>';
+    li.querySelector('.txt').textContent = t.text;
+    list.appendChild(li);
+  });
+  const done = todos.filter(t => t.done).length;
+  progress.textContent = done + ' / ' + todos.length + ' 완료';
+}
+function addTodo(){
+  const input = document.getElementById('todo-input');
+  const val = input.value.trim();
+  if(!val) return;
+  todos.push({ text: val, done: false });
+  input.value = '';
+  saveTodos();
+  renderTodos();
+}
+
+document.getElementById('todo-add').addEventListener('click', addTodo);
+document.getElementById('todo-input').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') addTodo();
+});
+document.getElementById('todo-list').addEventListener('click', function(e){
+  const i = e.target.getAttribute('data-i');
+  if(i === null) return;
+  const idx = parseInt(i, 10);
+  if(e.target.matches('.del')){
+    todos.splice(idx, 1);
+  }else if(e.target.matches('input[type=checkbox]') || e.target.matches('.txt')){
+    todos[idx].done = !todos[idx].done;
+  }else{
+    return;
+  }
+  saveTodos();
+  renderTodos();
+});
+
+loadTodos();
+renderTodos();
+</script>
+</body>
+</html>
